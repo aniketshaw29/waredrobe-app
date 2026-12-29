@@ -60,6 +60,28 @@ ROLE_CATEGORY: dict[str, str] = {
 OUTFIT_ROLES: list[str] = list(ROLE_CATEGORY.keys())
 SINGLE_ITEM_ROLES: set[str] = {"upper", "bottom", "footwear"}
 
+# Subcategories that work as layering pieces on top of a base upper wear item
+LAYERING_SUBCATEGORIES: set[str] = {
+    "Jacket",
+    "Blazer",
+    "Coat",
+    "Hoodie",
+    "Cardigan",
+    "Sweater",
+    "Sweatshirt",
+}
+# Base upper-wear pieces that should not be used as a layering-only piece
+NON_LAYERING_UPPER: set[str] = {
+    "T-Shirt",
+    "Polo T-Shirt",
+    "Full Sleeve Shirt",
+    "Half Sleeve Shirt",
+    "Casual Shirt",
+    "Formal Shirt",
+}
+# Categories that every complete outfit needs
+REQUIRED_CATEGORIES: tuple[str, ...] = ("Upper Wear", "Bottom Wear", "Footwear")
+
 # ---------------------------------------------------------------------------
 # Clothing attribute options
 # ---------------------------------------------------------------------------

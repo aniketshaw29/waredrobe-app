@@ -26,3 +26,15 @@
 - API key resolution: Settings DB value (entered in UI) falls back to `GEMINI_API_KEY` env; never returned in full.
 - Frontend: Add Clothing page "Analyse with AI" panel applies suggestions for review, flags AI-filled fields, degrades gracefully without a key.
 - Tests: 50 passing (Gemini client retry/error handling with mocked SDK, sanitisation, AI endpoints with mocked dependency, 503 without key).
+
+## Phase 4 — AI Outfit Stylist
+- Backend
+  - Weather service using Open-Meteo (geocoding + current conditions, no key): WMO code mapping, rain detection, graceful unavailability; `GET /api/weather`.
+  - Outfit recommendation prompt (`app/prompts/outfit_recommendation.txt`) with structured JSON schema (`OutfitRecommendationBatchAI`), wardrobe metadata context (no images), weather/occasion/group/dress/instructions and anti-duplication hints.
+  - Validator rejects outfits referencing unknown item IDs, wrong-category role assignments, non-layering pieces as layering, duplicate items, or missing required roles; de-duplicates outfits and reports `rejected_count`.
+  - `RecommendationService`: wardrobe completeness checks, manual weather parsing, auto weather fallback, history persistence (`outfit_recommendation_history`).
+  - Endpoints: `POST /api/recommendations`, `GET /api/recommendations/history`, `GET /api/recommendations/history/{id}`.
+- Frontend
+  - `StylistPage`: interactive brief (occasion + custom, group + custom, dress preference, live/manual weather with preview, instructions, 3–5 looks), skeleton loading, error recovery, outfit cards with item photos/explanations/rating, one-click save to outfits, recent sessions with full-session dialog, graceful "no Gemini key" guidance.
+  - `RecommendedOutfitCard`, `OutfitItemTile` reusable outfit display components.
+- Tests: 92 passing (weather mapping/errors, prompt building, validator matrix, recommendation endpoints, invalid AI ID handling, history).

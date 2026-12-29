@@ -52,3 +52,45 @@ export function initials(text: string): string {
     .map((w) => w[0]?.toUpperCase() ?? "")
     .join("");
 }
+
+export function formatTemp(celsius: number | null | undefined, unit?: string | null): string {
+  if (celsius === null || celsius === undefined || Number.isNaN(celsius)) return "—";
+  if (unit === "fahrenheit") {
+    return `${Math.round((celsius * 9) / 5 + 32)}°F`;
+  }
+  return `${Math.round(celsius)}°C`;
+}
+
+/** Build an outfit payload (item ids + roles) from a recommended outfit. */
+export function recommendedOutfitToPayload(outfit: {
+  name: string;
+  upper: { id: number } | null;
+  bottom: { id: number } | null;
+  footwear: { id: number } | null;
+  accessories: { id: number }[];
+  layering: { id: number }[];
+  why_it_works?: string;
+  colour_coordination?: string;
+  occasion_suitability?: string;
+  weather_suitability?: string;
+  styling_tips?: string[];
+  rating?: number;
+}, occasion?: string | null, tags: string[] = []) {
+  const items: { clothing_item_id: number; role: "upper" | "bottom" | "footwear" | "accessory" | "layering" }[] = [];
+  if (outfit.upper) items.push({ clothing_item_id: outfit.upper.id, role: "upper" });
+  if (outfit.bottom) items.push({ clothing_item_id: outfit.bottom.id, role: "bottom" });
+  if (outfit.footwear) items.push({ clothing_item_id: outfit.footwear.id, role: "footwear" });
+  for (const acc of outfit.accessories) items.push({ clothing_item_id: acc.id, role: "accessory" });
+  for (const layer of outfit.layering) items.push({ clothing_item_id: layer.id, role: "layering" });
+
+  const descriptionParts = [outfit.why_it_works, outfit.colour_coordination].filter(Boolean);
+  return {
+    name: outfit.name,
+    description: descriptionParts.join("\n\n") || null,
+    occasion: occasion ?? null,
+    tags,
+    source: "ai",
+    is_favourite: false,
+    items,
+  };
+}

@@ -81,5 +81,70 @@ Body `{ "item_ids": [1, 2], "occasion": "Office" }` (at least 2 items) → `{ sc
 ### `POST /ai/styling-advice`
 Body `{ "item_ids": [1, 2], "occasion": "Date", "name": "Evening look" }` → `{ advice, tips[] }`.
 
-## Recommendation & outfit endpoints
+## Weather
+
+### `GET /weather?location=Bengaluru`
+Fetches live current weather from Open-Meteo (geocoding + forecast; no API key needed). Always returns `200`:
+```json
+{
+  "available": true,
+  "weather": {
+    "source": "auto", "location": "Bengaluru, Karnataka, India",
+    "temperature_c": 24.4, "feels_like_c": 26.1, "humidity": 65.0, "wind_kph": 12.2,
+    "precipitation_mm": 0.0, "condition": "Partly cloudy",
+    "summary": "Partly cloudy, 24°C (feels like 26°C), humidity 65%, wind 12 km/h",
+    "is_rainy": false
+  },
+  "message": null
+}
+```
+When Open-Meteo is unreachable or the place is unknown, `available` is `false` with a `message`; the app degrades gracefully.
+
+## Recommendations (AI Stylist)
+
+### `POST /recommendations`
+Requires a configured Gemini key (`503` otherwise). Body:
+```json
+{
+  "occasion": "Casual outing", "custom_occasion": null,
+  "location": "Bengaluru", "weather_mode": "auto", "manual_weather": null,
+  "group_type": "Friends", "custom_group": null,
+  "dress_preference": "Smart casual",
+  "additional_instructions": "I want to wear my white sneakers",
+  "count": 3, "exclude_outfit_names": ["Weekend Classic"]
+}
+```
+- `occasion` and `group_type` may be `"Custom occasion"` / `"Custom group"`, in which case the corresponding `custom_*` field is required.
+- `weather_mode`: `"auto"` fetches live weather for `location` (falls back to `default_location`); `"manual"` uses `manual_weather` (best-effort temperature/rain parsing).
+- `count` must be 3–5.
+- The wardrobe must contain at least one Upper Wear, Bottom Wear and Footwear item (`400` otherwise).
+- Prompt includes compact wardrobe metadata (ids, names, attributes — no images). Gemini returns structured JSON; every suggestion is validated against real item IDs, roles, duplicates and completeness. Invalid outfits are discarded (`rejected_count`); if none remain the API returns `502`.
+- Each valid outfit is persisted in `outfit_recommendation_history`.
+
+Response:
+```json
+{
+  "history_id": 1, "occasion": "Casual outing", "location": "Bengaluru",
+  "weather": { "source": "auto", "summary": "…", "…": "…" },
+  "outfits": [
+    {
+      "name": "Smart Lunch",
+      "upper": { "id": 5, "name": "Navy Blazer", "image_url": "/uploads/…", "…": "…" },
+      "bottom": { "…": "…" }, "footwear": { "…": "…" },
+      "accessories": [], "layering": [], "all_items": [],
+      "why_it_works": "…", "colour_coordination": "…",
+      "occasion_suitability": "…", "weather_suitability": "…",
+      "styling_tips": ["…"], "rating": 9.1
+    }
+  ],
+  "rejected_count": 0, "message": null
+}
+```
+
+### `GET /recommendations/history?limit=20`
+Most recent first. Each entry: `{ id, occasion, location, weather_context, group_type, user_preferences, recommendation_json, created_at }`.
+
+### `GET /recommendations/history/{id}` → entry or `404`.
+
+## Outfit endpoints
 _Documented as implemented in later phases._
