@@ -146,5 +146,43 @@ Most recent first. Each entry: `{ id, occasion, location, weather_context, group
 
 ### `GET /recommendations/history/{id}` → entry or `404`.
 
-## Outfit endpoints
-_Documented as implemented in later phases._
+## Outfits (saved looks)
+
+### `GET /outfits`
+Query parameters: `favourite=true`, `search` (name/description/occasion), `sort=recent|oldest|name`. Returns saved outfits with embedded `items[]` (`id`, `clothing_item_id`, `role`, `clothing_item` full object including `image_url`).
+
+### `POST /outfits`
+```json
+{
+  "name": "Friday smart casual",
+  "description": "Easy office look.",
+  "occasion": "Office",
+  "tags": ["work", "friday"],
+  "is_favourite": false,
+  "source": "manual",
+  "items": [
+    { "clothing_item_id": 1, "role": "upper" },
+    { "clothing_item_id": 3, "role": "bottom" },
+    { "clothing_item_id": 5, "role": "footwear" },
+    { "clothing_item_id": 7, "role": "accessory" },
+    { "clothing_item_id": 2, "role": "layering" }
+  ]
+}
+```
+Roles: `upper`, `bottom`, `footwear`, `accessory`, `layering`. Validation (`400` with a clear message):
+- at least one item; each item at most once;
+- `upper`/`bottom`/`footwear` max one each; up to 12 accessories; up to 3 layering pieces;
+- every referenced item must exist;
+- role ↔ category compatibility: `upper`/`layering` → Upper Wear, `bottom` → Bottom Wear, `footwear` → Footwear, `accessory` → Accessories.
+`201` with the created outfit.
+
+### `GET /outfits/{id}` → outfit or `404`.
+
+### `PUT /outfits/{id}`
+Partial update of `name`, `description`, `occasion`, `tags`, `is_favourite` and/or `items` (replaces the full item list, validated as above). A failed update leaves the outfit untouched.
+
+### `PATCH /outfits/{id}/favourite` → toggles favourite.
+
+### `DELETE /outfits/{id}` → `204`.
+
+Deleting a clothing item that is used in outfits removes it from those outfits (via cascade); outfits that lose their last piece are pruned automatically.

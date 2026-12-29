@@ -38,3 +38,13 @@
   - `StylistPage`: interactive brief (occasion + custom, group + custom, dress preference, live/manual weather with preview, instructions, 3–5 looks), skeleton loading, error recovery, outfit cards with item photos/explanations/rating, one-click save to outfits, recent sessions with full-session dialog, graceful "no Gemini key" guidance.
   - `RecommendedOutfitCard`, `OutfitItemTile` reusable outfit display components.
 - Tests: 92 passing (weather mapping/errors, prompt building, validator matrix, recommendation endpoints, invalid AI ID handling, history).
+
+## Phase 5 — Manual Outfit Builder & Saved Outfits
+- Backend
+  - `OutfitRepository` (list/search/favourite/sort, counts, favourites, empty-outfit pruning) and `OutfitService` with role validation: role ↔ category compatibility, no duplicate pieces, max one upper/bottom/footwear, up to 12 accessories and 3 layering pieces, all item IDs must exist; failed updates leave existing outfits untouched.
+  - Endpoints: `GET/POST /api/outfits`, `GET/PUT/DELETE /api/outfits/{id}`, `PATCH /api/outfits/{id}/favourite`.
+  - Deleting a clothing item cascades out of outfits and prunes outfits that become empty.
+- Frontend
+  - `OutfitBuilderPage`: role-tabbed wardrobe picker (upper, bottom, footwear, accessories, layering) with search, selected-state and "in outfit" markers; live preview slots; multi-select accessories and up to 3 layering pieces; details form (name, occasion, tags, notes); AI compatibility check (graceful without key); create and edit (`/builder/:outfitId`) modes.
+  - `SavedOutfitsPage`: photo-collage outfit cards, search/favourites/sort, favourite toggle, view-items dialog with grouped photos and AI styling advice, edit-details dialog, delete confirmation, empty/filter/error/loading states.
+- Tests: 110 passing (outfit creation, role/category matrix, duplicates, limits, partial updates/item replacement, favourites, filters, cascade + pruning, repository stats).

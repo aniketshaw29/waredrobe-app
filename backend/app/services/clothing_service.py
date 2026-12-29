@@ -150,4 +150,8 @@ class ClothingService:
         item = self.get_or_404(item_id)
         old_path = item.image_path
         self.repo.delete(item)
+        # Saved outfits that lost their last piece are removed too
+        from app.repositories.outfit_repository import OutfitRepository
+
+        OutfitRepository(self.db).delete_empty()
         delete_image(old_path, self.settings.upload_path)
