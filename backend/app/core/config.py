@@ -37,7 +37,7 @@ class Settings(BaseSettings):
     upload_dir: Path = Field(default=BACKEND_DIR / "uploads", validation_alias="UPLOAD_DIR")
     max_upload_mb: int = Field(default=10, validation_alias="MAX_UPLOAD_MB")
     cors_origins: str = Field(
-        default="http://localhost:5173,http://127.0.0.1:5173",
+        default="http://localhost:5174,http://127.0.0.1:5174",
         validation_alias="CORS_ORIGINS",
     )
 

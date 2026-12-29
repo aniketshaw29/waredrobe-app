@@ -30,6 +30,8 @@ frontend/dist/
 frontend/.vite/
 *.local
 frontend/*.tsbuildinfo
+frontend/vite.config.js
+frontend/vite.config.d.ts
 
 # Testing
 frontend/coverage/

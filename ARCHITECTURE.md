@@ -101,7 +101,7 @@ frontend/src/
 
 - **Routing:** `/` dashboard, `/wardrobe`, `/wardrobe/:id`, `/wardrobe/:id/edit`, `/add`, `/stylist`, `/builder`, `/builder/:outfitId`, `/outfits`, `/settings`. Pages are code-split with `React.lazy`.
 - **API client:** central `request()` wrapper prefixes `/api`, flattens FastAPI validation errors into readable messages, converts 204 responses and network failures (`status: 0`) into `ApiError`.
-- **Images:** `assetUrl()` resolves relative upload paths; the Vite dev server proxies `/api` and `/uploads` to `127.0.0.1:8000`.
+- **Images:** `assetUrl()` resolves relative upload paths; the Vite dev server proxies `/api` and `/uploads` to `127.0.0.1:8001`.
 - **State:** local component state + small hooks; no global store. Pages handle loading skeletons, empty states, error states with retry, and optimistic favourite toggles where appropriate.
 - **Design:** warm off-white surfaces, charcoal ink, serif display headings (`font-display`) with a clean sans body, generous whitespace, editorial cards and subtle motion.
 

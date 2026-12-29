@@ -46,10 +46,10 @@ python3.12 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 alembic upgrade head
-uvicorn app.main:app --reload --port 8000
+uvicorn app.main:app --reload --port 8001
 ```
 
-The API runs at `http://127.0.0.1:8000` (interactive docs at `/docs`). The SQLite database (`backend/wardrobe.db`) and `backend/uploads/` are created automatically.
+The API runs at `http://127.0.0.1:8001` (interactive docs at `/docs`). The SQLite database (`backend/wardrobe.db`) and `backend/uploads/` are created automatically.
 
 ### 3. Frontend
 
@@ -59,7 +59,7 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173`. Vite proxies `/api` and `/uploads` to the backend.
+Open `http://localhost:5174`. Vite proxies `/api` and `/uploads` to the backend on port `8001`.
 
 ## Tests
 
