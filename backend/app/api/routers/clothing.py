@@ -8,7 +8,9 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_db, get_settings_dep
 from app.core.config import Settings
 from app.schemas.clothing import ClothingCreate, ClothingRead, ClothingUpdate, FilterOptions
+from app.schemas.stats import WardrobeStatsRead
 from app.services.clothing_service import ClothingService
+from app.services.stats_service import StatsService
 
 router = APIRouter(prefix="/clothing", tags=["clothing"])
 
@@ -56,6 +58,11 @@ def create_clothing(
     settings: Settings = Depends(get_settings_dep),
 ) -> ClothingRead:
     return ClothingService(db, settings).create(form, image)
+
+
+@router.get("/stats", response_model=WardrobeStatsRead)
+def wardrobe_stats(db: Session = Depends(get_db)) -> WardrobeStatsRead:
+    return StatsService(db).wardrobe_stats()
 
 
 @router.get("/{item_id}", response_model=ClothingRead)

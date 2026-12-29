@@ -32,6 +32,20 @@ Returns an array of clothing items including `image_url` (`/uploads/...`).
 ### `GET /clothing/filter-options`
 Returns `{ categories, subcategories: {category: [sub...]}, colours, styles, seasons, brands }`.
 
+### `GET /clothing/stats`
+Dashboard aggregates:
+```json
+{
+  "total": 12, "upper_wear": 5, "bottom_wear": 3, "footwear": 2, "accessories": 2,
+  "favourites": 4,
+  "category_breakdown": [{ "category": "Upper Wear", "count": 5 }, "…"],
+  "recently_added": ["…up to 6 clothing items…"],
+  "favourite_outfits": ["…up to 4 outfits…"],
+  "total_outfits": 3, "favourite_outfit_count": 1
+}
+```
+Built-in categories are always listed (even at zero); custom categories appear when they contain items.
+
 ### `POST /clothing` (`multipart/form-data`)
 Fields: `image` (file, required), `name`, `category`, `primary_colour` (required); optional `subcategory`, `secondary_colour`, `pattern`, `style`, `fabric`, `fit`, `sleeve_type`, `season`, `brand`, `purchase_price`, `purchase_date` (YYYY-MM-DD), `notes`, `is_favourite`.
 → `201` with the created item. Images are validated (JPG/PNG/WebP, max size setting, real image, min 10×10), optionally downscaled to the configured max dimension, and saved under `uploads/YYYY/MM/`.
@@ -186,3 +200,43 @@ Partial update of `name`, `description`, `occasion`, `tags`, `is_favourite` and/
 ### `DELETE /outfits/{id}` → `204`.
 
 Deleting a clothing item that is used in outfits removes it from those outfits (via cascade); outfits that lose their last piece are pruned automatically.
+
+## Settings
+
+### `GET /settings`
+Returns effective settings merged from defaults, stored values and environment:
+```json
+{
+  "default_location": "Bengaluru",
+  "temperature_unit": "celsius",
+  "default_outfit_style": "Smart casual",
+  "default_gemini_model": "gemini-2.5-flash",
+  "max_upload_mb": 10,
+  "image_max_dimension": 1600,
+  "gemini_api_key_configured": true,
+  "gemini_api_key_masked": "••••••••9876",
+  "gemini_key_source": "settings",
+  "gemini_models": ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.5-pro", "gemini-2.0-flash"],
+  "app_version": "1.0.0",
+  "data_dir": "/path/to/wardrobe.db",
+  "uploads_dir": "/path/to/uploads"
+}
+```
+The full API key is never returned. `gemini_key_source` is `settings`, `env` or `none`.
+
+### `PUT /settings`
+Partial update, any subset of:
+`default_location` (string, ≤120), `temperature_unit` (`celsius|fahrenheit`), `default_outfit_style` (one of the dress preferences), `default_gemini_model` (one of `gemini_models`), `max_upload_mb` (1–50), `image_max_dimension` (0–8000, 0 = keep original), `gemini_api_key` (non-empty string stores/replaces the key; empty string removes the stored key), `clear_gemini_api_key` (`true` removes the stored key).
+Returns the updated public settings. Invalid values return `422`.
+Settings applied at runtime: upload size limit and downscale dimension are used for the next upload; Gemini key/model are used for subsequent AI calls; default location and style prefill the AI Stylist.
+
+## Export & backup
+
+### `GET /export/backup`
+Downloads a consistent SQLite snapshot (`SQLite online backup API`) as `vestiaire-backup-YYYYMMDD-HHMMSS.db` (`application/octet-stream`). SQLite only.
+
+### `GET /export/wardrobe?format=json|csv`
+Downloads wardrobe data as an attachment (`vestiaire-wardrobe-<timestamp>.json|csv`).
+- `json` (default): `{ app, version, exported_at, categories (tree), clothing_items[], outfits[] (with items) }`.
+- `csv`: one row per clothing item with columns `id, name, category, subcategory, primary_colour, secondary_colour, pattern, style, fabric, fit, sleeve_type, season, brand, purchase_price, purchase_date, notes, is_favourite, image_path, image_url, created_at, updated_at`.
+- Image binaries are not included in either export.

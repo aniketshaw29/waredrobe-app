@@ -48,3 +48,14 @@
   - `OutfitBuilderPage`: role-tabbed wardrobe picker (upper, bottom, footwear, accessories, layering) with search, selected-state and "in outfit" markers; live preview slots; multi-select accessories and up to 3 layering pieces; details form (name, occasion, tags, notes); AI compatibility check (graceful without key); create and edit (`/builder/:outfitId`) modes.
   - `SavedOutfitsPage`: photo-collage outfit cards, search/favourites/sort, favourite toggle, view-items dialog with grouped photos and AI styling advice, edit-details dialog, delete confirmation, empty/filter/error/loading states.
 - Tests: 110 passing (outfit creation, role/category matrix, duplicates, limits, partial updates/item replacement, favourites, filters, cascade + pruning, repository stats).
+
+## Phase 6 — Dashboard, Settings, Backup & Export
+- Backend
+  - `StatsService` + `GET /api/clothing/stats`: totals per built-in category, custom categories in use, favourites, recent items, total/favourite outfits, favourite outfit previews.
+  - Settings router: `GET /api/settings`, `PUT /api/settings` with validation; stored Gemini key is masked and never returned; runtime settings (upload size, image max dimension, Gemini model/key, default location/style) take effect immediately.
+  - Export router: `GET /api/export/backup` (SQLite online backup API → downloadable `.db` snapshot, temp file cleaned up after response), `GET /api/export/wardrobe?format=json|csv`.
+- Frontend
+  - `DashboardPage`: onboarding for empty wardrobes, stat cards, category composition with links into filtered wardrobe, favourite outfit mini-cards, recently added gallery with favourite toggling.
+  - `SettingsPage`: Gemini key management (masked display, show/hide input, replace/remove, key source), model picker, location/unit/default style, upload limits and image dimension, backup + JSON/CSV export downloads, app info and privacy notes, dirty-state save/reset.
+  - Wardrobe page now accepts `?category=` and `?favourites=true` query params for deep links from the dashboard.
+- Tests: 121 passing (stats aggregation incl. custom categories, settings defaults/update/masking/validation/runtime upload limit, backup snapshot integrity, JSON/CSV exports, format validation, empty exports).

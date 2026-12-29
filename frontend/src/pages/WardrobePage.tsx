@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Plus, Search, Shirt, SlidersHorizontal, Tags } from "lucide-react";
 import { toast } from "sonner";
 
@@ -30,7 +30,12 @@ function GridSkeleton() {
 }
 
 export function WardrobePage() {
-  const [filters, setFilters] = useState<WardrobeFilters>({ sort: "recent" });
+  const [searchParams] = useSearchParams();
+  const [filters, setFilters] = useState<WardrobeFilters>(() => ({
+    sort: "recent",
+    category: searchParams.get("category") ?? undefined,
+    favourites: searchParams.get("favourites") === "true" ? true : undefined,
+  }));
   const [searchInput, setSearchInput] = useState("");
   const debouncedSearch = useDebouncedValue(searchInput, 250);
 
