@@ -47,7 +47,7 @@ def png_bytes() -> bytes:
 @pytest.fixture()
 def image_file(png_bytes: bytes):
     def _factory(name: str = "shirt.png", content: bytes | None = None, content_type: str = "image/png"):
-        return ("image", (name, content if content is not None else png_bytes, content_type))
+        return (name, content if content is not None else png_bytes, content_type)
 
     return _factory
 

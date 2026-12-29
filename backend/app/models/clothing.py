@@ -49,5 +49,9 @@ class ClothingItem(Base):
         Index("ix_clothing_category_subcategory", "category", "subcategory"),
     )
 
+    @property
+    def image_url(self) -> str:
+        return f"/uploads/{self.image_path}"
+
     def __repr__(self) -> str:  # pragma: no cover
         return f"<ClothingItem id={self.id} name={self.name!r} category={self.category!r}>"
