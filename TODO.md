@@ -6,7 +6,7 @@
 - [x] Phase 4 — AI outfit stylist (weather, recommendations, history)
 - [x] Phase 5 — Manual outfit builder & saved outfits
 - [x] Phase 6 — Dashboard, settings, backup/export
-- [ ] Phase 7 — Testing & polish
+- [x] Phase 7 — Testing & polish
 
 ## Later ideas
 - [ ] Wardrobe analytics (cost per wear, colour distribution)

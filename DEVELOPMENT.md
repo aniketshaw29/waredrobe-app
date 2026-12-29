@@ -59,3 +59,9 @@
   - `SettingsPage`: Gemini key management (masked display, show/hide input, replace/remove, key source), model picker, location/unit/default style, upload limits and image dimension, backup + JSON/CSV export downloads, app info and privacy notes, dirty-state save/reset.
   - Wardrobe page now accepts `?category=` and `?favourites=true` query params for deep links from the dashboard.
 - Tests: 121 passing (stats aggregation incl. custom categories, settings defaults/update/masking/validation/runtime upload limit, backup snapshot integrity, JSON/CSV exports, format validation, empty exports).
+
+## Phase 7 — Testing & Polish
+- Frontend test stack: Vitest + jsdom + Testing Library + `@testing-library/user-event`; `src/test/setup.ts` polyfills browser APIs needed by Radix primitives; shared fixtures in `src/test/fixtures.ts`.
+- Suites added (12 files, 71 tests): `utils`, `colours`, `services/api` (query strings, multipart payloads, validation-error flattening, unreachable-server errors, export URLs), `EmptyState`, `ConfirmDialog`, `ClothingCard`, `RecommendedOutfitCard`, and page tests for Dashboard, Stylist (brief → generate → save, fresh looks, errors/retry, history dialog, no-key state), Outfit Builder (role picking, save payload, toggle/remove, compatibility, edit mode, error/empty states), Saved Outfits (list, search/favourites filters, favourite toggle, details edit, view dialog with styling advice, delete, error state) and Settings (masked key, remove key, env source, dirty-state save of only changed fields, validation, reset, error retry).
+- Polish: route-level code splitting (`React.lazy` + `Suspense` fallback) cut the initial JS bundle below the 500 kB warning threshold; `*.tsbuildinfo` removed from version control.
+- README updated with feature overview and test/build commands; final verification: backend 121 passed, frontend 71 passed, `npm run build` succeeds.

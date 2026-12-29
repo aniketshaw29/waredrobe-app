@@ -29,6 +29,7 @@ node_modules/
 frontend/dist/
 frontend/.vite/
 *.local
+frontend/*.tsbuildinfo
 
 # Testing
 frontend/coverage/
