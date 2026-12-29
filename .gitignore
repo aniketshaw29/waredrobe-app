@@ -1,0 +1,40 @@
+# Environment & secrets
+.env
+.env.local
+backend/.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Database & user data (never commit private wardrobe data)
+*.db
+*.sqlite
+*.sqlite3
+backend/wardrobe.db
+backend/wardrobe.db-*
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Node
+node_modules/
+frontend/dist/
+frontend/.vite/
+*.local
+
+# Testing
+frontend/coverage/
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp

@@ -1,0 +1,114 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 40 20% 98%;
+    --foreground: 30 7% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 30 7% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 30 7% 11%;
+    --primary: 30 7% 11%;
+    --primary-foreground: 40 20% 98%;
+    --secondary: 36 14% 94%;
+    --secondary-foreground: 30 7% 15%;
+    --muted: 36 14% 94%;
+    --muted-foreground: 30 5% 44%;
+    --accent: 36 18% 92%;
+    --accent-foreground: 30 7% 11%;
+    --destructive: 0 62% 46%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 36 12% 88%;
+    --input: 36 12% 84%;
+    --ring: 30 7% 11%;
+    --radius: 0.625rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  ::selection {
+    background: hsl(30 7% 11% / 0.9);
+    color: hsl(40 20% 98%);
+  }
+}
+
+@layer components {
+  .font-display {
+    font-family: "Instrument Serif", Georgia, Cambria, serif;
+    font-weight: 400;
+  }
+
+  .eyebrow {
+    @apply text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground;
+  }
+
+  .page-title {
+    @apply font-display text-4xl leading-[1.05] tracking-tight text-foreground sm:text-[44px];
+  }
+
+  .page-subtitle {
+    @apply mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground;
+  }
+
+  .surface {
+    @apply rounded-lg border bg-card;
+  }
+
+  .image-frame {
+    @apply overflow-hidden rounded-md bg-[#F3F1ED];
+  }
+
+  .image-cover {
+    @apply h-full w-full object-cover transition-transform duration-500 ease-out;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: hsl(36 12% 82%);
+  border-radius: 999px;
+  border: 3px solid hsl(40 20% 98%);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(36 10% 72%);
+}
+
+/* Sonner toast theming */
+[data-sonner-toaster] {
+  font-family: Inter, system-ui, sans-serif;
+}

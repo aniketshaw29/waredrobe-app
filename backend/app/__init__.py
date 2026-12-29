@@ -1,0 +1,1 @@
+"""Vestiaire backend application package."""
